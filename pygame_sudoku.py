@@ -13,7 +13,7 @@ font_path = pygame.font.match_font('simsun') or pygame.font.get_default_font()
 # 游戏常量
 WIDTH, HEIGHT = 630, 700
 CELL_SIZE = 60
-GRID_ORIGIN = (50, 50)
+GRID_ORIGIN = (50, 30)
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 GRAY = (200, 200, 200)
@@ -124,7 +124,7 @@ class PygameSudoku:
         # 绘制消息
         font = get_font(20)
         text = font.render(self.message, True, RED)
-        screen.blit(text, (50, 570))
+        screen.blit(text, (50, 585))
 
         pygame.display.update()
 
