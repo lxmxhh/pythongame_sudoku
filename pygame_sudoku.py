@@ -135,6 +135,10 @@ class PygameSudoku:
                 if name == 'new_game':
                     self.sudoku = Sudoku(self.difficulty)
                     self.highlighted_cells = []
+                    # 开始计时
+                    self.start_time = pygame.time.get_ticks()
+                    self.timer_running = True
+                    self.elapsed_time = 0
                     self.message = f'{self.difficulty}难度游戏已开始，请点击单元格并输入数字'
                 elif name == 'solve':
                     # 创建临时数独对象用于求解
@@ -161,6 +165,7 @@ class PygameSudoku:
                     self.message = f'已选择单元格 ({row+1}, {col+1})，请输入1-9的数字'
                 else:
                     # 高亮相同数字
+                    self.selected_cell = (row, col)
                     self.highlight_same_numbers(row, col)
             else:
                 self.selected_cell = None
