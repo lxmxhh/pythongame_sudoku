@@ -11,7 +11,7 @@ pygame.font.init()
 font_path = pygame.font.match_font('simsun') or pygame.font.get_default_font()
 
 # 游戏常量
-WIDTH, HEIGHT = 600, 700
+WIDTH, HEIGHT = 630, 700
 CELL_SIZE = 60
 GRID_ORIGIN = (50, 50)
 WHITE = (255, 255, 255)
@@ -21,6 +21,7 @@ LIGHT_BLUE = (173, 216, 230)
 BLUE = (0, 0, 255)
 RED = (255, 0, 0)
 DARK_GRAY = (100, 100, 100)
+YELLOW = (228, 198, 90)
 
 # 创建屏幕
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -38,6 +39,7 @@ class PygameSudoku:
         self.game_active = True
         self.message = '游戏已开始，请选择难度并点击新游戏'
         self.buttons = self.create_buttons()
+        self.highlighted_cells = []
 
     def create_buttons(self):
         buttons = {
@@ -66,6 +68,16 @@ class PygameSudoku:
                            (GRID_ORIGIN[0] + i * CELL_SIZE, GRID_ORIGIN[1]),
                            (GRID_ORIGIN[0] + i * CELL_SIZE, GRID_ORIGIN[1] + 9 * CELL_SIZE),
                            line_width)
+
+        # 绘制高亮的相同数字单元格
+        for (i, j) in self.highlighted_cells:
+            rect = pygame.Rect(
+                GRID_ORIGIN[0] + j * CELL_SIZE + 1,
+                GRID_ORIGIN[1] + i * CELL_SIZE + 1,
+                CELL_SIZE-1,
+                CELL_SIZE-1
+            )
+            pygame.draw.rect(screen, YELLOW, rect)
 
         # 绘制数字
         for i in range(9):
@@ -122,6 +134,7 @@ class PygameSudoku:
             if rect.collidepoint(pos):
                 if name == 'new_game':
                     self.sudoku = Sudoku(self.difficulty)
+                    self.highlighted_cells = []
                     self.message = f'{self.difficulty}难度游戏已开始，请点击单元格并输入数字'
                 elif name == 'solve':
                     # 创建临时数独对象用于求解
@@ -132,6 +145,7 @@ class PygameSudoku:
                     self.message = '数独已求解完成'
                 elif name in ['easy', 'medium', 'hard']:
                     self.difficulty = name
+                    self.highlighted_cells = []
                     self.message = f'已选择{name}难度，请点击新游戏开始'
                 return
 
@@ -141,16 +155,27 @@ class PygameSudoku:
             col = (pos[0] - GRID_ORIGIN[0]) // CELL_SIZE
             row = (pos[1] - GRID_ORIGIN[1]) // CELL_SIZE
             if 0 <= row < 9 and 0 <= col < 9:
-                # 检查是否是原始数字
-                if self.sudoku.original_board[row][col] == 0:
+                # 检查是否有数字
+                if self.sudoku.board[row][col] == 0:
                     self.selected_cell = (row, col)
                     self.message = f'已选择单元格 ({row+1}, {col+1})，请输入1-9的数字'
                 else:
-                    self.message = '不能修改初始数字'
+                    # 高亮相同数字
+                    self.highlight_same_numbers(row, col)
             else:
                 self.selected_cell = None
         else:
             self.selected_cell = None
+
+    def highlight_same_numbers(self, row, col):
+        self.highlighted_cells = []
+        target_number = self.sudoku.board[row][col]
+        if target_number != 0:
+            for i in range(9):
+                for j in range(9):
+                    if self.sudoku.board[i][j] == target_number:
+                        self.highlighted_cells.append((i, j))
+        self.message = f'已高亮所有 {target_number} 数字'
 
     def handle_key(self, key):
         if self.selected_cell and self.game_active:
