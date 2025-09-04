@@ -40,6 +40,10 @@ class PygameSudoku:
         self.message = '游戏已开始，请选择难度并点击新游戏'
         self.buttons = self.create_buttons()
         self.highlighted_cells = []
+        # 计时器相关属性
+        self.timer_started = False
+        self.start_time = 0
+        self.elapsed_time = 0
 
     def create_buttons(self):
         buttons = {
@@ -126,6 +130,17 @@ class PygameSudoku:
         text = font.render(self.message, True, RED)
         screen.blit(text, (50, 585))
 
+        # 绘制耗时
+        if self.timer_started or self.elapsed_time > 0:
+            minutes = self.elapsed_time // 60
+            seconds = self.elapsed_time % 60
+            time_text = f'用时: {minutes:02d}:{seconds:02d}'
+            time_font = get_font(20)
+            # 游戏结束时使用不同颜色显示最终耗时
+            color = RED if not self.game_active else BLACK
+            time_surface = time_font.render(time_text, True, color)
+            screen.blit(time_surface, (WIDTH - 150, 585))
+
         pygame.display.update()
 
     def handle_click(self, pos):
@@ -135,9 +150,9 @@ class PygameSudoku:
                 if name == 'new_game':
                     self.sudoku = Sudoku(self.difficulty)
                     self.highlighted_cells = []
-                    # 开始计时
-                    self.start_time = pygame.time.get_ticks()
-                    self.timer_running = True
+                    self.game_active = True
+                    # 重置计时器
+                    self.timer_started = False
                     self.elapsed_time = 0
                     self.message = f'{self.difficulty}难度游戏已开始，请点击单元格并输入数字'
                 elif name == 'solve':
@@ -159,6 +174,10 @@ class PygameSudoku:
             col = (pos[0] - GRID_ORIGIN[0]) // CELL_SIZE
             row = (pos[1] - GRID_ORIGIN[1]) // CELL_SIZE
             if 0 <= row < 9 and 0 <= col < 9:
+                # 首次点击棋盘，开始计时
+                if not self.timer_started and self.game_active:
+                    self.timer_started = True
+                    self.start_time = pygame.time.get_ticks()
                 # 检查是否有数字
                 if self.sudoku.board[row][col] == 0:
                     self.selected_cell = (row, col)
@@ -191,6 +210,8 @@ class PygameSudoku:
                 self.message = message
                 if success and '恭喜' in message:
                     self.game_active = False
+                    # 游戏胜利，停止计时
+                    self.timer_started = False
             elif key == pygame.K_BACKSPACE or key == pygame.K_DELETE:
                 self.sudoku.board[row][col] = 0
                 self.message = '已清除单元格'
@@ -200,6 +221,9 @@ class PygameSudoku:
         running = True
 
         while running:
+            # 更新计时器
+            if self.timer_started and self.game_active:
+                self.elapsed_time = (pygame.time.get_ticks() - self.start_time) // 1000
             self.draw_board()
 
             for event in pygame.event.get():
